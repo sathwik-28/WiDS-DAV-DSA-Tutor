@@ -99,11 +99,11 @@ That's this week: **build the open book, teach the bot to find the right page, a
 
 Can you answer these in your own words? (Some of them go in your report.)
 
-1. What is the one thing an LLM is trained to do?
-2. Why does that cause hallucinations?
-3. What's the difference between the system message and the user message?
-4. Why do we set temperature to 0 for experiments?
-5. In one sentence: how does RAG reduce hallucinations?
+1. What is the one thing an LLM is trained to do? //to be fluent
+2. Why does that cause hallucinations? //it trained to be fluent and be confident so even the wrong answer sounds right
+3. What's the difference between the system message and the user message?//system message is the set of rules the llm should follow in its response and user message is the question.
+4. Why do we set temperature to 0 for experiments?to make same questions give same answer(almost)(0 randomness).
+5. In one sentence: how does RAG reduce hallucinations?because it uses data from knowledge bases and gives citations but still if the data is incomplete in the knowlwdge base itself it hallucinatea.
 
 ---
 

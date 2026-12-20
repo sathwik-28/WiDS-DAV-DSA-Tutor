@@ -71,7 +71,27 @@ def chunk_fixed_size(text: str, size: int = 1000, overlap: int = 100) -> list[st
     # TODO (Task 1, Level 1)
     # Hint: step = size - overlap. Loop `start` over range(0, len(text), step) and take
     #       text[start:start + size]. Stop once a piece reaches the end of the text.
-    raise NotImplementedError("Task 1 Level 1: chunk_fixed_size")
+def chunk_fixed_size(text: str, size: int = 1000, overlap: int = 100) -> list[str]:
+    """Cut `text` into pieces of `size` characters. Each piece starts `size - overlap`
+    characters after the previous one, so neighbouring pieces share `overlap` characters.
+
+    chunk_fixed_size("abcdefghij", size=4, overlap=1) -> ["abcd", "defg", "ghij"]
+    """
+    chunks = []
+    step = size - overlap
+
+    start = 0
+    while start < len(text):
+        chunk = text[start:start + size]
+        chunks.append(chunk)
+
+        if start + size >= len(text):
+            break
+
+        start += step
+
+    return chunks
+    
 
 
 # ----------------------------------------------------------------------------
@@ -104,7 +124,56 @@ def split_into_sections(markdown: str) -> list[tuple[str, str]]:
     #             (append a marker like ("__noise__", []) for noise so its lines go nowhere useful)
     #       - otherwise append the line to the LAST section's list of lines
     #   finally join each section's lines with "\n", strip, and keep non-noise, non-empty ones.
-    raise NotImplementedError("Task 1 Level 2: split_into_sections")
+
+    sections = [("Introduction", [])]
+    current_h2 = ""
+    in_code = False
+    skipping = False
+    parent_noise = False
+
+    for line in markdown.splitlines():
+        if line.strip().startswith("```"):
+            if not skipping:
+                sections[-1][1].append(line)
+            in_code = not in_code
+            continue
+
+        if not in_code:
+            if line.startswith("# "):
+                continue
+
+            if line.startswith("## "):
+                current_h2 = line[3:].strip()
+                parent_noise = is_noise_heading(current_h2)
+                skipping = parent_noise
+
+                sections.append(("__noise__" if skipping else current_h2, []))
+                continue
+
+            if line.startswith("### "):
+                heading = line[4:].strip()
+                skipping = parent_noise or is_noise_heading(heading)
+
+                if skipping:
+                    path = "__noise__"
+                else:
+                    path = f"{current_h2} > {heading}" if current_h2 else heading
+
+                sections.append((path, []))
+                continue
+
+        if not skipping:
+            sections[-1][1].append(line)
+
+    result = []
+    for path, lines in sections:
+        body = "\n".join(lines).strip()
+
+        if path != "__noise__" and body:
+            result.append((path, body))
+
+    return result
+    
 
 
 # ----------------------------------------------------------------------------
